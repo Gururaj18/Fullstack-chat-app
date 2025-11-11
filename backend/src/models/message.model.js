@@ -22,9 +22,77 @@ const messageSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Edit feature
+    editHistory: [
+      {
+        oldText: String,
+        editedAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    isEdited: {
+      type: Boolean,
+      default: false,
+    },
+    // Delete feature
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+    deletedAt: Date,
+    // Star/Favorite feature
+    starredBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    // Pin feature
+    isPinned: {
+      type: Boolean,
+      default: false,
+    },
+    pinnedAt: Date,
+    pinnedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+    // Reactions feature
+    reactions: [
+      {
+        emoji: String,
+        addedBy: [
+          {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+          },
+        ],
+      },
+    ],
+    // Forward reference
+    forwardedFrom: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Message",
+    },
+    // Disappearing messages
+    expiresAt: Date,
+    isDisappearing: {
+      type: Boolean,
+      default: false,
+    },
+    // Reply/Quote feature
+    replyTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Message",
+    },
   },
   { timestamps: true }
 );
+
+// Auto-delete expired messages
+messageSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const Message = mongoose.model("Message", messageSchema);
 
