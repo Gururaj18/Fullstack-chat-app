@@ -1,6 +1,7 @@
 import { THEMES } from "../constants";
 import { useThemeStore } from "../store/useThemeStore";
 import { Send } from "lucide-react";
+import PrivacySettings from "../components/PrivacySettings";
 
 const PREVIEW_MESSAGES = [
   { id: 1, content: "Hey! How's it going?", isSent: false },
@@ -109,6 +110,11 @@ const SettingsPage = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Privacy Settings */}
+      <div className="max-w-5xl">
+        <PrivacySettings />
       </div>
     </div>
   );

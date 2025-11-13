@@ -20,6 +20,32 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    // Privacy settings
+    privacySettings: {
+      allowMessagesFromAnyone: {
+        type: Boolean,
+        default: true, // If false, only accepted contacts can message
+      },
+    },
+    // Contact management
+    contacts: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    contactRequests: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
+    sentContactRequests: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   { timestamps: true }
 );

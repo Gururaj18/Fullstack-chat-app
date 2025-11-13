@@ -7,9 +7,16 @@ import { getReceiverSocketId, io } from "../lib/socket.js";
 export const getUsersForSidebar = async (req, res) => {
   try {
     const loggedInUserId = req.user._id;
-    const filteredUsers = await User.find({ _id: { $ne: loggedInUserId } }).select("-password");
+    
+    // Get the logged-in user to fetch their accepted contacts
+    const user = await User.findById(loggedInUserId).populate("contacts", "-password");
 
-    res.status(200).json(filteredUsers);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Return only accepted contacts, not all users
+    res.status(200).json(user.contacts);
   } catch (error) {
     console.error("Error in getUsersForSidebar: ", error.message);
     res.status(500).json({ error: "Internal server error" });
@@ -40,6 +47,24 @@ export const sendMessage = async (req, res) => {
     const { text, image } = req.body;
     const { id: receiverId } = req.params;
     const senderId = req.user._id;
+
+    // Check if sender and receiver are accepted contacts
+    const sender = await User.findById(senderId);
+    const receiver = await User.findById(receiverId);
+
+    if (!receiver) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Check if they are in each other's contact list (accepted contacts)
+    const isSenderInReceiverContacts = receiver.contacts.includes(senderId);
+    const isReceiverInSenderContacts = sender.contacts.includes(receiverId);
+
+    if (!isSenderInReceiverContacts || !isReceiverInSenderContacts) {
+      return res.status(403).json({ 
+        error: "You can only message accepted contacts. Please send a contact request first." 
+      });
+    }
 
     let imageUrl;
     if (image) {

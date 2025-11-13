@@ -3,6 +3,8 @@ import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useNotificationStore } from "../store/useNotificationStore";
 import SidebarSkeleton from "./skeletons/SidebarSkeleton";
+import ContactRequests from "./ContactRequests";
+import AddContact from "./AddContact";
 import { Users } from "lucide-react";
 
 const Sidebar = () => {
@@ -23,7 +25,7 @@ const Sidebar = () => {
 
   return (
     <aside className="h-full w-20 lg:w-72 border-r border-base-300 flex flex-col transition-all duration-200">
-      <div className="border-b border-base-300 w-full p-5">
+      <div className="border-b border-base-300 w-full p-5 relative">
         <div className="flex items-center gap-2">
           <Users className="size-6" />
           <span className="font-medium hidden lg:block">Contacts</span>
@@ -41,7 +43,13 @@ const Sidebar = () => {
           </label>
           <span className="text-xs text-zinc-500">({onlineUsers.length - 1} online)</span>
         </div>
+        
+        {/* Add Contact Button */}
+        <AddContact />
       </div>
+
+      {/* Contact Requests Section */}
+      <ContactRequests />
 
       <div className="overflow-y-auto w-full py-3">
         {filteredUsers.map((user) => {

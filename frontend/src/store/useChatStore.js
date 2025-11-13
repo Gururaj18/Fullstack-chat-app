@@ -15,6 +15,7 @@ export const useChatStore = create((set, get) => ({
     set({ isUsersLoading: true });
     try {
       const res = await axiosInstance.get("/messages/users");
+      // These are now only accepted contacts
       set({ users: res.data });
     } catch (error) {
       toast.error(error.response.data.message);
@@ -41,7 +42,13 @@ export const useChatStore = create((set, get) => ({
       const res = await axiosInstance.post(`/messages/send/${selectedUser._id}`, messageData);
       set({ messages: [...messages, res.data] });
     } catch (error) {
-      toast.error(error.response.data.message);
+      const errorMsg = error.response?.data?.error || "Failed to send message";
+      toast.error(errorMsg);
+      
+      // If error is about contact status, provide helpful message
+      if (errorMsg.includes("contact request")) {
+        toast.error("Please send a contact request first");
+      }
     }
   },
 

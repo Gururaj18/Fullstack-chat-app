@@ -87,6 +87,16 @@ const messageSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Message",
     },
+    // Contact request tracking
+    isContactRequest: {
+      type: Boolean,
+      default: false,
+    },
+    contactRequestStatus: {
+      type: String,
+      enum: ["pending", "accepted", "rejected"],
+      default: "pending",
+    },
   },
   { timestamps: true }
 );

@@ -10,6 +10,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuthStore } from "./store/useAuthStore";
 import { useThemeStore } from "./store/useThemeStore";
 import { useChatStore } from "./store/useChatStore";
+import { useContactStore } from "./store/useContactStore";
 import { useEffect } from "react";
 
 import { Loader } from "lucide-react";
@@ -19,6 +20,7 @@ const App = () => {
   const { authUser, checkAuth, isCheckingAuth, onlineUsers } = useAuthStore();
   const { theme } = useThemeStore();
   const { subscribeToNotifications, unsubscribeFromNotifications } = useChatStore();
+  const { subscribeToContactEvents, unsubscribeFromContactEvents } = useContactStore();
 
   console.log({ onlineUsers });
 
@@ -29,9 +31,13 @@ const App = () => {
   useEffect(() => {
     if (authUser) {
       subscribeToNotifications();
-      return () => unsubscribeFromNotifications();
+      subscribeToContactEvents();
+      return () => {
+        unsubscribeFromNotifications();
+        unsubscribeFromContactEvents();
+      };
     }
-  }, [authUser, subscribeToNotifications, unsubscribeFromNotifications]);
+  }, [authUser, subscribeToNotifications, unsubscribeFromNotifications, subscribeToContactEvents, unsubscribeFromContactEvents]);
 
   console.log({ authUser });
 
